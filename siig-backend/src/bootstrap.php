@@ -10,6 +10,7 @@ require __DIR__ . '/timetable.php';
 require __DIR__ . '/courses.php';
 require __DIR__ . '/assessments.php';
 require __DIR__ . '/grades.php';
+require __DIR__ . '/exam.php';
 require __DIR__ . '/router.php';
 
 cors();

@@ -198,6 +198,87 @@ CREATE TABLE IF NOT EXISTS grades (
   FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
+-- Online Exam Tables
+CREATE TABLE IF NOT EXISTS exams (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  semester_id INTEGER NOT NULL,
+  class_id INTEGER NOT NULL,
+  subject_id INTEGER NOT NULL,
+  teacher_id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NULL,
+  exam_date TEXT NULL,
+  start_time TEXT NULL,
+  end_time TEXT NULL,
+  duration_minutes INTEGER NOT NULL DEFAULT 120,
+  total_points REAL NOT NULL DEFAULT 100,
+  passing_score REAL NOT NULL DEFAULT 50,
+  require_screen_capture INTEGER NOT NULL DEFAULT 1,
+  enable_proctoring INTEGER NOT NULL DEFAULT 1,
+  is_published INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(semester_id) REFERENCES semesters(id) ON DELETE CASCADE,
+  FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE,
+  FOREIGN KEY(subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+  FOREIGN KEY(teacher_id) REFERENCES teachers(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS exam_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_id INTEGER NOT NULL,
+  question_text TEXT NOT NULL,
+  question_type TEXT NOT NULL DEFAULT 'multiple_choice',
+  points REAL NOT NULL DEFAULT 1,
+  correct_answer_index INTEGER NULL,
+  shuffle_answers INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(exam_id) REFERENCES exams(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS exam_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  question_id INTEGER NOT NULL,
+  answer_text TEXT NOT NULL,
+  answer_order INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(question_id) REFERENCES exam_questions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS exam_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_id INTEGER NOT NULL,
+  student_id INTEGER NOT NULL,
+  ip_address TEXT NULL,
+  user_agent TEXT NULL,
+  status TEXT NOT NULL DEFAULT 'in_progress',
+  started_at TEXT NOT NULL,
+  ended_at TEXT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(exam_id, student_id),
+  FOREIGN KEY(exam_id) REFERENCES exams(id) ON DELETE CASCADE,
+  FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS exam_submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL,
+  question_id INTEGER NOT NULL,
+  student_answer TEXT NOT NULL,
+  submitted_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(session_id) REFERENCES exam_sessions(id) ON DELETE CASCADE,
+  FOREIGN KEY(question_id) REFERENCES exam_questions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS screen_captures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL,
+  filename TEXT NOT NULL,
+  capture_timestamp TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(session_id) REFERENCES exam_sessions(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS teacher_subjects (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   teacher_id INTEGER NOT NULL,

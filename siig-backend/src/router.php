@@ -85,6 +85,16 @@ function route(string $method, string $path): array
                 'GET /api/grades/{id}',
                 'PUT/PATCH /api/grades/{id}',
                 'DELETE /api/grades/{id}',
+                'GET /api/exams',
+                'POST /api/exams',
+                'GET /api/exams/{id}',
+                'POST /api/exams/questions/add',
+                'POST /api/exams/sessions/start',
+                'POST /api/exams/sessions/end',
+                'POST /api/exams/sessions/answers',
+                'POST /api/exams/capture-screen',
+                'GET /api/exams/captures',
+                'GET /api/exams/results',
             ],
         ]);
     }
@@ -413,6 +423,49 @@ function route(string $method, string $path): array
         if ($method === 'DELETE') {
             return grades_delete($id);
         }
+    }
+
+    // Exams
+    if ($path === '/api/exams' && $method === 'GET') {
+        return exams_list();
+    }
+    if ($path === '/api/exams' && $method === 'POST') {
+        return exams_create();
+    }
+    if (preg_match('#^/api/exams/(\d+)$#', $path, $m) === 1) {
+        $id = (int)$m[1];
+        if ($method === 'GET') {
+            return exams_get_details();
+        }
+    }
+
+    // Exam Questions
+    if ($path === '/api/exams/questions/add' && $method === 'POST') {
+        return exams_add_question();
+    }
+
+    // Exam Sessions
+    if ($path === '/api/exams/sessions/start' && $method === 'POST') {
+        return exams_start_session();
+    }
+    if ($path === '/api/exams/sessions/end' && $method === 'POST') {
+        return exams_end_session();
+    }
+    if ($path === '/api/exams/sessions/answers' && $method === 'POST') {
+        return exams_submit_answer();
+    }
+
+    // Screen Captures
+    if ($path === '/api/exams/capture-screen' && $method === 'POST') {
+        return exams_capture_screen();
+    }
+    if ($path === '/api/exams/captures' && $method === 'GET') {
+        return exams_get_session_captures();
+    }
+
+    // Exam Results
+    if ($path === '/api/exams/results' && $method === 'GET') {
+        return exams_get_results();
     }
 
     return respond(404, ['error' => 'not_found']);
